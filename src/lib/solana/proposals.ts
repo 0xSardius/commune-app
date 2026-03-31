@@ -8,7 +8,6 @@ import {
   withSignOffProposal,
   withAddSignatory,
   withInsertTransaction,
-  getGovernanceProgramVersion,
   getProposal,
   getAllProposals,
   getTokenOwnerRecordAddress,
@@ -17,7 +16,7 @@ import {
   InstructionData,
   createInstructionData,
 } from "@solana/spl-governance";
-import { GOVERNANCE_PROGRAM_ID } from "./realm";
+import { GOVERNANCE_PROGRAM_ID, getProgramVersion } from "./realm";
 
 export interface CreateProposalParams {
   connection: Connection;
@@ -52,10 +51,7 @@ export async function buildCreateProposalInstructions({
   proposalAddress: PublicKey;
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   const tokenOwnerRecord = await getTokenOwnerRecordAddress(
     GOVERNANCE_PROGRAM_ID,

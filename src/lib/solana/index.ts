@@ -1,6 +1,7 @@
 export { getConnection, getCluster, getRpcUrl } from "./connection";
 export {
   GOVERNANCE_PROGRAM_ID,
+  getProgramVersion,
   buildCreateRealmInstructions,
   buildConfigureGovernanceInstructions,
   fetchRealm,

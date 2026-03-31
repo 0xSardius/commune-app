@@ -14,7 +14,6 @@ import {
   VoteTipping,
   MintMaxVoteWeightSource,
   MintMaxVoteWeightSourceType,
-  getGovernanceProgramVersion,
   getRealm,
   getGovernance,
   getNativeTreasuryAddress,
@@ -27,6 +26,19 @@ const GOVERNANCE_PROGRAM_ID = new PublicKey(
 );
 
 export { GOVERNANCE_PROGRAM_ID };
+
+// The on-chain program is v3.1.2 but the SDK's getGovernanceProgramVersion()
+// misdetects as v1 due to metadata parsing issues. Hardcode v3 until the SDK
+// is updated. This affects instruction serialization format.
+const PROGRAM_VERSION = 3;
+
+/**
+ * Returns the governance program version. Currently hardcoded to 3
+ * because the SDK's auto-detection is broken for the current on-chain program.
+ */
+export function getProgramVersion(): number {
+  return PROGRAM_VERSION;
+}
 
 export interface CreateRealmParams {
   connection: Connection;
@@ -55,10 +67,7 @@ export async function buildCreateRealmInstructions({
   realmAddress: PublicKey;
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   const realmAddress = await withCreateRealm(
     instructions,
@@ -109,10 +118,7 @@ export async function buildConfigureGovernanceInstructions({
   treasuryAddress: PublicKey;
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   // The governed account — we use a fresh keypair as a dummy since
   // we're creating a governance that manages a native treasury (SOL),

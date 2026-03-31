@@ -9,7 +9,6 @@ import {
   withWithdrawGoverningTokens,
   withCreateTokenOwnerRecord,
   withRelinquishVote,
-  getGovernanceProgramVersion,
   getTokenOwnerRecordAddress,
   getTokenOwnerRecord,
   getVoteRecordsByVoter,
@@ -17,7 +16,7 @@ import {
   VoteKind,
   VoteChoice,
 } from "@solana/spl-governance";
-import { GOVERNANCE_PROGRAM_ID } from "./realm";
+import { GOVERNANCE_PROGRAM_ID, getProgramVersion } from "./realm";
 import BN from "bn.js";
 
 /**
@@ -45,10 +44,7 @@ export async function buildDepositTokensInstructions({
   tokenOwnerRecord: PublicKey;
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   await withDepositGoverningTokens(
     instructions,
@@ -101,10 +97,7 @@ export async function buildCastVoteInstructions({
   instructions: TransactionInstruction[];
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   const voterTokenOwnerRecord = await getTokenOwnerRecordAddress(
     GOVERNANCE_PROGRAM_ID,
@@ -186,10 +179,7 @@ export async function buildWithdrawTokensInstructions({
   instructions: TransactionInstruction[];
 }> {
   const instructions: TransactionInstruction[] = [];
-  const programVersion = await getGovernanceProgramVersion(
-    connection,
-    GOVERNANCE_PROGRAM_ID
-  );
+  const programVersion = getProgramVersion();
 
   await withWithdrawGoverningTokens(
     instructions,
