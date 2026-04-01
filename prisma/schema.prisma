@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Community {
+  id          String @id @default(cuid())
+  name        String
+  description String?
+
+  // Solana references
+  realmPubkey   String @unique // SPL Governance Realm address
+  tokenMint     String         // Community token mint address
+  treasuryPda   String         // Native treasury PDA
+  governancePda String         // Governance account address
+
+  // Config (mirrors on-chain but cached for fast reads)
+  voteDuration       Int   @default(259200)  // seconds (3 days default)
+  approvalThreshold  Int   @default(60)      // percentage
+  minTokensToPropose Float @default(100)     // minimum token holding
+  communeFeeBps      Int   @default(300)     // 3% default (basis points)
+
+  // Creator
+  creatorWallet String
+
+  // Relations
+  proposals    Proposal[]
+  chatMessages ChatMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Proposal {
+  id String @id @default(cuid())
+
+  // Solana reference
+  proposalPubkey String @unique // On-chain proposal address
+
+  // Cached on-chain data
+  title          String
+  description    String
+  status         ProposalStatus @default(DRAFT)
+  proposerWallet String
+
+  // Treasury action (if applicable)
+  transferAmount Float?  // SOL amount
+  transferTo     String? // Destination wallet
+
+  // Vote tallies (cached, source of truth is on-chain)
+  yesVotes     Float @default(0)
+  noVotes      Float @default(0)
+  abstainVotes Float @default(0)
+
+  // Relations
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  votingEndsAt DateTime?
+}
+
+model ChatMessage {
+  id      String @id @default(cuid())
+  role    String // "user" | "assistant"
+  content String
+
+  // Which user sent it
+  walletAddress String?
+
+  // Which community context
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+
+  // If the AI triggered an action
+  actionType String? // "create_proposal" | "cast_vote" | "query_treasury"
+  actionData Json?   // Serialized action details
+
+  createdAt DateTime @default(now())
+}
+
+enum ProposalStatus {
+  DRAFT
+  VOTING
+  SUCCEEDED
+  DEFEATED
+  EXECUTING
+  COMPLETED
+  CANCELLED
+}
